@@ -438,7 +438,7 @@ document.addEventListener('liga:datos-listos', (evento) => {
         const ciclo = cicloSelect ? cicloSelect.value : 'superior';
         return tieneCopaPlata(ciclo) && selectCopaPartido ? selectCopaPartido.value : 'oro';
     }
-    const rowPenales = document.getElementById('row-penales-partido');
+    const gruposPenales = document.querySelectorAll('.grupo-penales');
     const selectFiltroCronograma = document.getElementById('filtro-fecha-cronograma-admin');
 
     // Sub-pestañas de Jornada
@@ -2615,7 +2615,7 @@ document.addEventListener('liga:datos-listos', (evento) => {
         if (esFasePlayoff) {
             if (groupCrucePlayoff) groupCrucePlayoff.style.display = 'block';
             if (groupInstanciaRegular) groupInstanciaRegular.style.display = 'none';
-            if (rowPenales) rowPenales.style.display = 'grid';
+            gruposPenales.forEach(g => { g.hidden = false; });
             if (groupCopaPartido) groupCopaPartido.classList.toggle('seccion-oculta-staff', !tieneCopaPlata(ciclo));
 
             const ronda = (typeof rondaPorCodigoFecha === 'function' ? rondaPorCodigoFecha(fechaVal) : null) || 'octavos';
@@ -2643,7 +2643,7 @@ document.addEventListener('liga:datos-listos', (evento) => {
         } else {
             if (groupCrucePlayoff) groupCrucePlayoff.style.display = 'none';
             if (groupInstanciaRegular) groupInstanciaRegular.style.display = 'flex';
-            if (rowPenales) rowPenales.style.display = 'none';
+            gruposPenales.forEach(g => { g.hidden = true; });
 
             const grupos = gruposTorneo[ciclo] || [];
             if (grupoSelect) {

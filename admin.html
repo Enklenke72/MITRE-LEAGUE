@@ -185,6 +185,11 @@
                                 <input type="number" id="goles-local" min="0" placeholder="0">
                             </div>
                         </div>
+                        <!-- PENALES (solo en playoffs), junto a los goles de cada equipo -->
+                        <div class="form-group grupo-penales" hidden>
+                            <label>Penales Local (si empataron)</label>
+                            <input type="number" id="penales-local" min="0" placeholder="0">
+                        </div>
                         <div class="form-group">
                             <label style="color:#2edae3;">Dorsales Goleadores Local (Separados por coma)</label>
                             <input type="text" id="dorsales-goles-local" placeholder="Ej: 10, 10, 7">
@@ -210,6 +215,10 @@
                                 <label>Goles Visitante</label>
                                 <input type="number" id="goles-visitante" min="0" placeholder="0">
                             </div>
+                        </div>
+                        <div class="form-group grupo-penales" hidden>
+                            <label>Penales Visitante (si empataron)</label>
+                            <input type="number" id="penales-visitante" min="0" placeholder="0">
                         </div>
                         <div class="form-group">
                             <label style="color:#2edae3;">Dorsales Goleadores Visitante (Separados por coma)</label>
@@ -256,19 +265,6 @@
                                 <input type="text" id="partido-motivo-suspension" maxlength="120" placeholder="Motivo (opcional). Ej.: lluvia">
                             </div>
                             <p class="calendario-ayuda">Queda sin resultado y sin puntos para ninguno, y no se carga el 3-0 automático. Tesorería y la quita del Art. 17 Bis siguen igual. Se pueden cargar tarjetas; el MVP no.</p>
-                        </div>
-
-                        <!-- PENALES (En Playoffs) -->
-                        <div class="form-row" id="row-penales-partido"
-                            style="display: none; background: rgba(244,63,94,0.08); padding: 8px; border-radius: 3px; border: 1px dashed rgba(244,63,94,0.3); margin-bottom: 12px;">
-                            <div class="form-group" style="margin:0;">
-                                <label style="color:#f43f5e;">Penales Local (Desempate)</label>
-                                <input type="number" id="penales-local" min="0" placeholder="0">
-                            </div>
-                            <div class="form-group" style="margin:0;">
-                                <label style="color:#f43f5e;">Penales Visitante (Desempate)</label>
-                                <input type="number" id="penales-visitante" min="0" placeholder="0">
-                            </div>
                         </div>
 
                         <div class="form-row">
