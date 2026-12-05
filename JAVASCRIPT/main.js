@@ -2264,7 +2264,9 @@ document.addEventListener('liga:datos-listos', () => {
             const ganoLocal = Number(partido.golesLocal) > Number(partido.golesVisitante);
             const ganador = ganoLocal ? partido.local : partido.visitante;
             const perdedor = ganoLocal ? partido.visitante : partido.local;
-            return { etiqueta: `No se presentó ${perdedor}`, texto: `${perdedor} no se presentó: se le dio ganado 3-0 a ${ganador} (Art. 17 Bis).` };
+            return { etiqueta: `No se presentó ${perdedor}`, texto: Number(partido.fecha) >= 100
+                ? `${perdedor} no se presentó y queda eliminado: se le dio ganado 3-0 a ${ganador} (Art. 17 Bis).`
+                : `${perdedor} no se presentó: se le dio ganado 3-0 a ${ganador} (Art. 17 Bis).` };
         }
         const a = partido.ausencia;
         if (!a || partido.jugado || !(a.local || a.visitante)) return null;

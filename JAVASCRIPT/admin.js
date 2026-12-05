@@ -7830,6 +7830,20 @@ document.addEventListener('liga:datos-listos', (evento) => {
                 : { tipo: 'ok', texto: `${t.nombre}: abonó el 50%, pierde el partido pero conserva sus puntos.` });
         });
 
+        // Playoffs: el ausente queda eliminado. El que se presentó gana 3-0 (y pasa de ronda) recién con el 100% pagado,
+        // igual que en la fase de grupos (decisión de Joaquín, 03/12/2026). Sin quitas de puntos ni suspendido.
+        if (L.ausente !== V.ausente && esPlayoff) {
+            const P = L.ausente ? V : L;
+            if (P.asistencia !== 'presente') {
+                ev.avisos.push({ tipo: 'info', texto: `Marcá "Se presentó" en ${P.nombre} (con sus pagos cargados) para resolver el partido.` });
+            } else if (P.porcentaje >= 1) {
+                ev.ganadorAuto = P.lado;
+                ev.avisos.push({ tipo: 'ok', texto: `Resultado automático: 3-0 para ${P.nombre}, que abonó el 100%, y pasa a la ronda siguiente.` });
+            } else {
+                ev.avisos.push({ tipo: 'info', texto: `Cuando ${P.nombre} abone el 100% se carga el 3-0 y pasa a la ronda siguiente.` });
+            }
+        }
+
         if (L.ausente !== V.ausente && !esPlayoff) {
             const A = L.ausente ? L : V;
             const P = rivalDe(A);
@@ -7868,6 +7882,7 @@ document.addEventListener('liga:datos-listos', (evento) => {
         let cambioSanciones = false;
         let cambioPartidos = false;
         let cambioTeso = false;
+        const playoffsConAvance = [];
 
         partidos.forEach(p => {
             if (!p || !p.local || !p.visitante) return;
@@ -7948,6 +7963,7 @@ document.addEventListener('liga:datos-listos', (evento) => {
                         p.jugado = true;
                         p.resultadoAuto = true;
                         cambioPartidos = true;
+                        if (p.esPlayoff) playoffsConAvance.push(p);
                     }
                 } else {
                     ev.avisos.push({ tipo: 'alerta', texto: 'Ya hay un resultado cargado a mano en este partido: no se lo pisó con el 3-0.' });
@@ -7978,6 +7994,11 @@ document.addEventListener('liga:datos-listos', (evento) => {
         if (cambioPartidos) {
             almacen.setItem('liga_partidos', JSON.stringify(partidos));
             if (typeof actualizarListaAdmin === 'function') actualizarListaAdmin();
+        }
+        // Un 3-0 automático de playoffs lleva al ganador a la ronda siguiente, como un resultado cargado a mano.
+        if (playoffsConAvance.length) {
+            crucesPlayoffs = JSON.parse(almacen.getItem('liga_cruces_playoffs')) || crucesPlayoffs;
+            playoffsConAvance.forEach(p => procesarAvancePlayoff(p));
         }
         if (cambioSanciones) {
             almacen.setItem('liga_sanciones', JSON.stringify(listaSanciones));
