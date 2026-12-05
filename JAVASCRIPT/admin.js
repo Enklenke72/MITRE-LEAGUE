@@ -9095,10 +9095,41 @@ document.addEventListener('liga:datos-listos', (evento) => {
 
     function imprimirHorariosFecha(fecha) {
         const comparar = (a, b) => (a || '￿').localeCompare(b || '￿', 'es', { numeric: true });
-        const lista = partidos.filter(p => p && p.local && p.visitante && String(p.fecha) === String(fecha))
-            .sort((a, b) => comparar(a.horario, b.horario) || comparar(a.cancha, b.cancha)
-                || ((a.ciclo || 'superior') === (b.ciclo || 'superior') ? 0 : ((a.ciclo || 'superior') === 'superior' ? -1 : 1)));
+        const lista = partidos.filter(p => p && p.local && p.visitante && String(p.fecha) === String(fecha));
         if (lista.length === 0) { alert('Esta fecha no tiene partidos cargados.'); return; }
+
+        // Semis y final el mismo día (pedido de Joaquín, 04/12/2026): la hoja de Semis suma un renglón por cada final,
+        // "Ganador … vs Ganador …", con el horario y la cancha que se tipean al imprimir. No crea ningún partido.
+        const finales = [];
+        if (Number(fecha) === 102) {
+            const cuadros = [];
+            lista.filter(p => p.esPlayoff).forEach(p => {
+                const ciclo = p.ciclo || 'superior', copa = copaDe(p);
+                let c = cuadros.find(x => x.ciclo === ciclo && x.copa === copa);
+                if (!c) cuadros.push(c = { ciclo, copa, semis: [] });
+                c.semis.push(p);
+            });
+            cuadros.sort((a, b) => (a.ciclo === b.ciclo ? 0 : a.ciclo === 'superior' ? -1 : 1) || (a.copa === b.copa ? 0 : a.copa === 'oro' ? -1 : 1));
+            for (const c of cuadros) {
+                const nombre = c.ciclo === 'basico' ? 'FINAL CICLO BÁSICO'
+                    : `FINAL ${(nombreCopa(c.ciclo, c.copa) || 'Superior').toUpperCase()}`;
+                const yaCargada = partidos.some(p => p && p.esPlayoff && Number(p.fecha) === 100 && (p.ciclo || 'superior') === c.ciclo && copaDe(p) === c.copa);
+                if (yaCargada) continue;
+                const horario = prompt(`${nombre}: horario (por ejemplo 16:20). Vacío = a confirmar. Cancelar = no la pongas en la hoja.`, '');
+                if (horario === null) continue;
+                const cancha = prompt(`${nombre}: cancha (por ejemplo Cancha 1). Vacío = a confirmar.`, '');
+                const ganador = p => `Ganador ${p.local} / ${p.visitante}`;
+                finales.push({
+                    local: c.semis[0] ? ganador(c.semis[0]) : 'Ganador Semi 1',
+                    visitante: c.semis[1] ? ganador(c.semis[1]) : 'Ganador Semi 2',
+                    dia: c.semis[0] && c.semis[0].dia, horario: (horario || '').trim(), cancha: (cancha || '').trim(),
+                    arbitro: ARBITRO_SIN_ASIGNAR, ciclo: c.ciclo, etiqueta: nombre
+                });
+            }
+        }
+        lista.push(...finales);
+        lista.sort((a, b) => comparar(a.horario, b.horario) || comparar(a.cancha, b.cancha)
+            || ((a.ciclo || 'superior') === (b.ciclo || 'superior') ? 0 : ((a.ciclo || 'superior') === 'superior' ? -1 : 1)));
 
         let turno = -1, horarioPrevio = null;
         const filas = lista.map(p => {
@@ -9109,7 +9140,7 @@ document.addEventListener('liga:datos-listos', (evento) => {
                     <td rowspan="2" class="hor-equipo">${attrSeguro(p.local)}</td>
                     <td class="hor-centro">${attrSeguro(p.dia || 'Día a confirmar')}</td>
                     <td rowspan="2" class="hor-equipo">${attrSeguro(p.visitante)}</td>
-                    <td rowspan="2" class="hor-centro hor-grupo ${basico ? 'hor-grupo-bas' : 'hor-grupo-sup'}">${attrSeguro(etiquetaGrupoHorario(p))}</td>
+                    <td rowspan="2" class="hor-centro hor-grupo ${basico ? 'hor-grupo-bas' : 'hor-grupo-sup'}">${attrSeguro(p.etiqueta || etiquetaGrupoHorario(p))}</td>
                     <td rowspan="2" class="hor-centro">${attrSeguro(p.cancha || 'A confirmar')}</td>
                     <td rowspan="2" class="hor-centro">${attrSeguro(p.arbitro || ARBITRO_SIN_ASIGNAR)}</td>
                 </tr>
@@ -9118,7 +9149,7 @@ document.addEventListener('liga:datos-listos', (evento) => {
         }).join('');
 
         const playoff = Number(fecha) >= 100;
-        const titulo = playoff ? nombreFaseTeso(fecha) : `FASE DE GRUPOS (${nombreFaseTeso(fecha)})`;
+        const titulo = finales.length ? 'SEMIFINAL Y FINALES' : playoff ? nombreFaseTeso(fecha) : `FASE DE GRUPOS (${nombreFaseTeso(fecha)})`;
         contenedorImprimible().innerHTML = `
             <section class="hor-hoja">
                 <table class="hor-tabla">
